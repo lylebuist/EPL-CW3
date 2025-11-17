@@ -109,17 +109,15 @@ val testTy8 = (
 def test(pack: (String, () => Expr, () => Type)) =
   val (s, e, ty) = pack
   print("Running <" ++ s ++ ">.")
-  var noError = true
   try {
     check(e(), ty())
+    println(" Passed.")
   } catch {
     case exn:Throwable => {
-      println(" Failed.")
-      println(exn.toString) // Run the program separately to see more useful error message.
-      noError = false
+      println(" Failed with exception: ")
+      println(exn.toString) 
     }
   }
-  if noError then println(" Passed.") else ()
 
 @main def runTests() = {
   test(testTy0)

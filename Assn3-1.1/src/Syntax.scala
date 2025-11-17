@@ -190,11 +190,74 @@ object Syntax {
     def subst(e: Expr, ex: Expr, x: Variable): Expr = e match {
         // Values are closed 
         case v: Value => v
-  
-        // BEGIN ANSWER
-        case _ => sys.error("todo")
 
-          // END ANSWER
+        case Unit => Unit
+
+        case Num(n) => Num(n)
+        case Plus(e1, e2) => Plus(subst(e1, ex, x), subst(e2, ex, x))
+        case Minus(e1, e2) => Minus(subst(e1, ex, x), subst(e2, ex, x))
+        case Times(e1, e2) => Times(subst(e1, ex, x), subst(e2, ex, x))
+
+        case Bool(b) => Bool(b)
+        case Eq(e1, e2) => Eq(subst(e1, ex, x), subst(e2, ex, x))
+        case Less(e1, e2) => Less(subst(e1, ex, x), subst(e2, ex, x))
+        case IfThenElse(cond, e1, e2) => IfThenElse(subst(cond, ex, x), subst(e1, ex, x), subst(e2, ex, x))
+
+        case Str(s) => Str(s)
+        case Length(e0) => Length(subst(e0, ex, x))
+        case Index(e1, e2) => Index(subst(e1, ex, x), subst(e2, ex, x))
+        case Concat(e1, e2) => Concat(subst(e1, ex, x), subst(e2, ex, x))
+        case Print(e1, e2) => Print(subst(e1, ex, x), subst(e2, ex, x))
+
+        case Var(y) =>
+          if (x == y) {
+            ex
+          } else {
+            Var(y)
+          }
+        case Loc(l) => Loc(l)
+        case Let(y, e1, e2) => {
+          val z = generator.genVar(y)
+          Let(z, subst(e1, ex, x), subst(swap(e2, y, z), ex, x))
+        }
+
+        case Pair(e1, e2) => Pair(subst(e1, ex, x), subst(e2, ex, x))
+        case PmPair(x1, x2, e1, e2) => {
+          val z1 = generator.genVar(x1)
+          val z2 = generator.genVar(x2)
+          PmPair(z1, z2, subst(e1, ex, x), subst(swap(swap(e2, x1, z1), x2, z2), ex, x))
+        }
+        case Fst(e0) => Fst(subst(e0, ex, x))
+        case Snd(e0) => Snd(subst(e0, ex, x))
+
+        case Lambda(y, ty, e0) => {
+          val z = generator.genVar(y)
+          Lambda(z, ty, subst(swap(e0, y, z), ex, x))
+        }
+        case Apply(e1, e2) => Apply(subst(e1, ex, x), subst(e2, ex, x))
+        case Rec(f, y, ty1, ty2, e0) => {
+          val fz = generator.genVar(f)
+          val yz = generator.genVar(y)
+          Rec(fz, yz, ty1, ty2, subst(swap(swap(e0, f, fz), y, yz), ex, x))
+        }
+        case LetFun(f, y, ty, e1, e2) => {
+          val fz = generator.genVar(f)
+          val yz = generator.genVar(y)
+          LetFun(fz, yz, ty, subst(swap(e1, y, yz), ex, x), subst(swap(e2, f, fz), ex, x))
+        }
+        case LetRec(f, y, ty1, ty2, e1, e2) => {
+          val fz = generator.genVar(f)
+          val yz = generator.genVar(y)
+          LetRec(fz, yz, ty1, ty2, subst(swap(swap(e1, f, fz), y, yz), ex, x), subst(swap(e2, f, fz), ex, x))
+        }
+
+        case Left(e0) => Left(subst(e0, ex, x))
+        case Right(e0) => Right(subst(e0, ex, x))
+        case Case(e0, x1, e1, x2, e2) => {
+          val z1 = generator.genVar(x1)
+          val z2 = generator.genVar(x2)
+          Case(subst(e0, ex, x), z1, subst(swap(e1, x1, z1), ex, x), z2, subst(swap(e2, x2, z2), ex, x))
+        }
     }
   }
 

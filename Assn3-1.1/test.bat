@@ -1,0 +1,2 @@
+@echo off
+powershell -NoProfile -ExecutionPolicy Bypass -Command "& scalac -classpath 'scala-parser-combinators_3-2.3.0.jar;Assn3.jar' 'tests\%1.scala' -d . ; scala -classpath 'scala-parser-combinators_3-2.3.0.jar;Assn3.jar;.' -e 'runTests()'"

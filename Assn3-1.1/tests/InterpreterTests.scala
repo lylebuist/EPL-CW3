@@ -10,7 +10,9 @@ val parser = Interpreter.parser
 
 val desugar = Interpreter.desugar
 
-def eval(e: Expr) = Interpreter.eval(subst(e,worldVal,worldVar), Map.empty)
+def eval(e: Expr): Value =
+    val (v,m) = Interpreter.eval(subst(e,worldVal,worldVar), Map.empty)
+    v
 
 
 def aequiv(e1: Expr, e2:Expr): Boolean = {
@@ -220,16 +222,13 @@ lazy val substExp13: Boolean =
 
 def test(name: String, test: => Boolean) = {
   print("Running " + name + ":")
-  var noError = true
   try {
-    test
+    if test then println(" Passed.") else println(" Failed.")
   } catch {
     case exn:Throwable =>
-      println(" Failed.")
+      println(" Failed with exception: ")
       println(exn.toString)
-      noError = false
   }
-  if noError then println(" Passed.") else ()
 }
 
 @main def runTests() = {
